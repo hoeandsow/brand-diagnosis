@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>브랜드 성장 단계 진단</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&family=Pretendard:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F7F4EE;
+    --ink:#1F1B16;
+    --ink-soft:#5B5448;
+    --stage1:#B8B2A6;
+    --stage2:#C49A6C;
+    --stage3:#A8754A;
+    --stage4:#7A4A2E;
+    --accent:#3D4A6B;
+    --accent-soft:#E8E9EF;
+    --line:#DDD7C9;
+    --card:#FFFEFB;
+    --warn:#9C4A3A;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Pretendard', -apple-system, sans-serif;
+    line-height:1.6;
+  }
+  .serif{font-family:'Noto Serif KR', serif;}
+  .mono{font-family:'SF Mono', 'Consolas', monospace; letter-spacing:0.02em;}
+
+  #app{
+    max-width:680px;
+    margin:0 auto;
+    padding:48px 24px 80px;
+    min-height:100vh;
+  }
+  @media (max-width:480px){
+    #app{padding:32px 18px 64px;}
+  }
+
+  /* ---------- 공통 ---------- */
+  .eyebrow{
+    font-size:13px;
+    letter-spacing:0.08em;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    margin-bottom:10px;
+    font-weight:600;
+  }
+  h1.serif{
+    font-size:30px;
+    font-weight:700;
+    line-height:1.35;
+    margin:0 0 16px;
+  }
+  p.lead{
+    font-size:16px;
+    color:var(--ink-soft);
+    margin:0 0 32px;
+  }
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    padding:16px 28px;
+    border-radius:4px;
+    border:none;
+    font-size:15px;
+    font-weight:600;
+    cursor:pointer;
+    transition:transform 0.15s ease, box-shadow 0.15s ease;
+    font-family:'Pretendard', sans-serif;
+  }
+  .btn-primary{
+    background:var(--accent);
+    color:var(--paper);
+  }
+  .btn-primary:hover{ transform:translateY(-1px); box-shadow:0 6px 16px rgba(61,74,107,0.25); }
+  .btn-primary:disabled{
+    background:var(--line);
+    color:var(--ink-soft);
+    cursor:not-allowed;
+    transform:none;
+    box-shadow:none;
+  }
+  .btn-ghost{
+    background:transparent;
+    color:var(--ink-soft);
+    border:1px solid var(--line);
+  }
+  .btn-ghost:hover{ border-color:var(--ink-soft); }
+
+  /* ---------- 시작 화면 ---------- */
+  .start-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:28px 24px;
+    margin-bottom:16px;
+    cursor:pointer;
+    transition:border-color 0.15s ease, transform 0.15s ease;
+  }
+  .start-card:hover{
+    border-color:var(--accent);
+    transform:translateY(-2px);
+  }
+  .start-card .tag{
+    display:inline-block;
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:0.05em;
+    padding:3px 10px;
+    border-radius:100px;
+    margin-bottom:12px;
+  }
+  .tag-op{ background:var(--accent-soft); color:var(--accent); }
+  .tag-pre{ background:#F1E6DC; color:var(--stage4); }
+  .start-card h3{
+    font-size:19px;
+    margin:0 0 6px;
+    font-family:'Noto Serif KR', serif;
+  }
+  .start-card p{
+    font-size:14px;
+    color:var(--ink-soft);
+    margin:0;
+  }
+
+  /* ---------- 진행바 ---------- */
+  .progress-wrap{
+    margin-bottom:36px;
+  }
+  .progress-track{
+    height:3px;
+    background:var(--line);
+    border-radius:100px;
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;
+    background:var(--accent);
+    transition:width 0.4s cubic-bezier(.4,0,.2,1);
+  }
+  .progress-meta{
+    display:flex;
+    justify-content:space-between;
+    margin-top:8px;
+    font-size:12px;
+    color:var(--ink-soft);
+  }
+
+  /* ---------- 질문 카드 ---------- */
+  .q-axis{
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:0.06em;
+    color:var(--accent);
+    margin-bottom:8px;
+    text-transform:uppercase;
+  }
+  .q-text{
+    font-size:21px;
+    font-weight:600;
+    line-height:1.45;
+    margin:0 0 28px;
+    font-family:'Noto Serif KR', serif;
+  }
+  .opt-list{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    margin-bottom:32px;
+  }
+  .opt{
+    display:flex;
+    align-items:flex-start;
+    gap:14px;
+    padding:16px 18px;
+    background:var(--card);
+    border:1.5px solid var(--line);
+    border-radius:6px;
+    cursor:pointer;
+    transition:border-color 0.12s ease, background 0.12s ease;
+    text-align:left;
+    font-size:15.5px;
+    color:var(--ink);
+  }
+  .opt:hover{ border-color:var(--accent); }
+  .opt.selected{
+    border-color:var(--accent);
+    background:var(--accent-soft);
+  }
+  .opt-num{
+    flex:none;
+    width:24px;
+    height:24px;
+    border-radius:50%;
+    border:1.5px solid var(--line);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:12px;
+    font-weight:700;
+    color:var(--ink-soft);
+    margin-top:1px;
+  }
+  .opt.selected .opt-num{
+    background:var(--accent);
+    border-color:var(--accent);
+    color:var(--paper);
+  }
+  .nav-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+
+  /* ---------- 결과 화면 ---------- */
+  .result-hero{
+    text-align:center;
+    padding:8px 0 28px;
+  }
+  .result-stage-badge{
+    display:inline-block;
+    padding:6px 18px;
+    border-radius:100px;
+    font-size:13px;
+    font-weight:700;
+    letter-spacing:0.04em;
+    margin-bottom:18px;
+    color:var(--paper);
+  }
+  .result-hero h2.serif{
+    font-size:28px;
+    font-weight:700;
+    margin:0 0 12px;
+  }
+  .result-hero p{
+    font-size:15px;
+    color:var(--ink-soft);
+    max-width:480px;
+    margin:0 auto;
+  }
+
+  .gap-chart{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:28px 22px;
+    margin:28px 0;
+  }
+  .gap-chart h4{
+    font-size:13px;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    color:var(--ink-soft);
+    margin:0 0 20px;
+    font-weight:700;
+  }
+  .axis-row{
+    margin-bottom:22px;
+  }
+  .axis-row:last-child{ margin-bottom:0; }
+  .axis-label{
+    display:flex;
+    justify-content:space-between;
+    font-size:13px;
+    margin-bottom:8px;
+  }
+  .axis-label .name{ font-weight:600; }
+  .axis-label .val{ font-family:'SF Mono',monospace; color:var(--ink-soft); }
+  .axis-track{
+    position:relative;
+    height:8px;
+    background:var(--accent-soft);
+    border-radius:100px;
+  }
+  .axis-stages{
+    position:absolute;
+    inset:0;
+    display:flex;
+  }
+  .axis-stages span{
+    flex:1;
+    border-right:1px solid rgba(255,255,255,0.5);
+  }
+  .axis-stages span:last-child{ border-right:none; }
+  .axis-dot{
+    position:absolute;
+    top:50%;
+    width:16px;
+    height:16px;
+    border-radius:50%;
+    border:3px solid var(--paper);
+    transform:translate(-50%,-50%);
+    box-shadow:0 1px 4px rgba(0,0,0,0.2);
+  }
+
+  .insight-box{
+    background:var(--card);
+    border-left:3px solid var(--accent);
+    border-radius:0 6px 6px 0;
+    padding:18px 20px;
+    margin:16px 0;
+    font-size:14.5px;
+  }
+  .insight-box.warn{
+    border-left-color:var(--warn);
+    background:#FBF1EE;
+  }
+  .insight-box .label{
+    font-size:12px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    color:var(--accent);
+    margin-bottom:6px;
+    display:block;
+  }
+  .insight-box.warn .label{ color:var(--warn); }
+
+  .detail-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin:24px 0;
+  }
+  @media (max-width:480px){ .detail-grid{ grid-template-columns:1fr; } }
+  .detail-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:16px;
+  }
+  .detail-card .k{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    color:var(--ink-soft);
+    font-weight:700;
+    margin-bottom:6px;
+  }
+  .detail-card .v{
+    font-size:14px;
+    font-weight:600;
+  }
+
+  .footer-actions{
+    display:flex;
+    gap:10px;
+    margin-top:32px;
+    flex-wrap:wrap;
+  }
+
+  .fade-in{ animation:fadeIn 0.35s ease; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  .hidden{ display:none !important; }
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+/* ============================================================
+   데이터: 문항 정의
+   ============================================================ */
+
+// 운영자용 10문항
+const OPERATOR_QUESTIONS = [
+  {id:'C0', axis:'CTX', axisLabel:'맥락', text:'브랜드를 운영한 지 얼마나 됐나요?',
+    options:[
+      {t:'6개월 미만', s:1},
+      {t:'6개월~1년', s:2},
+      {t:'1~3년', s:3},
+      {t:'3년 이상', s:4},
+    ]},
+  {id:'C1', axis:'C', axisLabel:'자가 인식', text:'지금 우리 브랜드가 어느 단계에 있다고 느끼나요?',
+    options:[
+      {t:'아직 사람들에게 발견되지 않은 단계', s:1},
+      {t:'알려지고 있지만 선택받는 게 어려운 단계', s:2},
+      {t:'선택은 받고 있지만 관계가 약한 단계', s:3},
+      {t:'손님들과 관계가 쌓이고 있는 단계', s:4},
+    ]},
+  {id:'A1', axis:'A', axisLabel:'시장 신호', text:'손님들이 우리 브랜드를 어떻게 이해하고 있나요?',
+    options:[
+      {t:'뭐 하는 곳인지 잘 모르는 것 같다', s:1},
+      {t:'알긴 아는데 한마디로 설명은 못 하는 것 같다', s:2},
+      {t:'우리가 뭐 하는 곳인지 정확히 알고 있다', s:3},
+      {t:'알고 있고, 남한테 설명해주기도 한다', s:4},
+    ]},
+  {id:'A2', axis:'A', axisLabel:'시장 신호', text:'손님들이 비슷한 곳 말고 우리를 고르는 이유가 있다고 느끼나요?',
+    options:[
+      {t:'정확한 이유를 모르겠다', s:1},
+      {t:'이유는 있는데 "가까워서", "저렴해서" 같은 정도다', s:2},
+      {t:'이유는 있는데 말로 설명하지 못한다', s:3},
+      {t:'"여기가 ○○해서요" 하고 우리만의 이유를 말해준다', s:4},
+    ]},
+  {id:'A3', axis:'A', axisLabel:'시장 신호', text:'손님들이 우리 브랜드에 대해 전반적으로 만족하는 것 같나요?',
+    options:[
+      {t:'잘 모르겠다, 반응이 거의 없다', s:1},
+      {t:'불만은 없는 것 같은데 만족하는지는 모르겠다', s:2},
+      {t:'대부분 만족하는 것 같고 긍정적인 반응을 보인다', s:3},
+      {t:'만족해서 다시 오거나 주변에 얘기하는 손님이 있다', s:4},
+    ]},
+  {id:'A4', axis:'A', axisLabel:'시장 신호', text:'같은 손님이 두 번 이상 찾아오나요?',
+    options:[
+      {t:'거의 없다, 대부분 처음 오는 손님 같다', s:1},
+      {t:'가끔 "또 왔어요" 하는 손님이 있다', s:2},
+      {t:'단골이라고 부를 만한 손님이 몇 명 있다', s:3},
+      {t:'처음 오는 손님보다 다시 오는 손님이 더 많다', s:4},
+    ]},
+  {id:'A5', axis:'A', axisLabel:'시장 신호', text:'손님들이 우리 브랜드가 어떤 사람을 위한 곳인지 알고 있나요?',
+    options:[
+      {t:'잘 모르는 것 같다, 아무나 오는 것 같다', s:1},
+      {t:'어렴풋이 아는 것 같지만 명확하지 않다', s:2},
+      {t:'우리 타깃이 누구인지 알고 "나한테 맞는 곳"이라고 느끼는 것 같다', s:3},
+      {t:'"나 같은 사람한테 딱이야"라고 주변에 말해준다', s:4},
+    ]},
+  {id:'A6', axis:'A', axisLabel:'시장 신호', text:'손님이 우리 브랜드를 자기 일처럼 얘기하거나 응원하는 느낌을 받은 적 있나요?',
+    options:[
+      {t:'없다', s:1},
+      {t:'가끔 그런 느낌을 받은 적 있다', s:2},
+      {t:'몇몇 손님은 분명히 그런 것 같다', s:3},
+      {t:'그런 손님이 여럿 있고, 자발적으로 퍼뜨리기도 한다', s:4},
+    ]},
+  {id:'A7', axis:'A', axisLabel:'시장 신호', text:'손님이 주변에 우리를 소개하거나 추천해준 적 있나요?',
+    options:[
+      {t:'거의 없다', s:1},
+      {t:'가끔 들었다', s:2},
+      {t:'자주 있다', s:3},
+      {t:'새 손님 중 소개받고 온 경우가 많다', s:4},
+    ]},
+  {id:'C2', axis:'C', axisLabel:'자가 인식', text:'지금 가장 풀고 싶은 문제는?',
+    options:[
+      {t:'사람들이 우리를 모른다', s:1},
+      {t:'알고는 있는데 선택까지 안 된다', s:2},
+      {t:'선택은 받는데 다시 오지 않는다', s:3},
+      {t:'다시 오는데 더 깊은 관계로 이어지지 않는다', s:4},
+    ]},
+  {id:'B1', axis:'B', axisLabel:'대표 행동', text:'최근 가장 많은 시간을 쓰는 일은?',
+    options:[
+      {t:'로고·소개글·홈페이지 다듬는 일', s:1},
+      {t:'콘텐츠 올리고 홍보하는 일', s:2},
+      {t:'제품·서비스 품질을 올리거나 운영을 개선하는 일', s:3},
+      {t:'우리만의 철학이나 단골 모임 같은 걸 만드는 일', s:4},
+    ]},
+  {id:'C3', axis:'CTX', axisLabel:'맥락', text:'현재 매출이 발생하고 있나요?',
+    options:[
+      {t:'아직 없다', s:1},
+      {t:'가끔 있다 (불규칙)', s:2},
+      {t:'꾸준히 있다', s:3},
+      {t:'안정적으로 있다', s:4},
+    ]},
+  {id:'C4', axis:'CTX', axisLabel:'맥락', text:'주로 어떤 방식으로 운영하나요?',
+    options:[
+      {t:'온라인 위주 (SNS, 스마트스토어, 홈페이지 등)', s:1},
+      {t:'오프라인 위주 (매장, 팝업, 시장 등)', s:2},
+      {t:'온·오프라인 병행', s:3},
+      {t:'아직 채널이 없거나 준비 중', s:4},
+    ]},
+];
+
+// 예비창업자용 12문항 (P: 준비도, D: 방향성검증, C: 자가인식)
+const PRESTART_QUESTIONS = [
+  {id:'P1', axis:'P', axisLabel:'준비도', text:'무엇을 팔지(제품/서비스)가 정해져 있나요?',
+    options:[
+      {t:'아직 여러 아이디어 중에 고민하고 있다', s:1},
+      {t:'대략적인 방향은 있지만 구체적이지 않다', s:2},
+      {t:'구체적으로 정했지만 아직 다듬는 중이다', s:3},
+      {t:'명확하게 정해서 바로 보여줄 수 있다', s:4},
+    ]},
+  {id:'P2', axis:'P', axisLabel:'준비도', text:'이걸 누구에게 팔지(타깃 고객)가 정해져 있나요?',
+    options:[
+      {t:'"그냥 다 좋아할 것 같다"는 느낌만 있다', s:1},
+      {t:'막연하게 떠오르는 사람들이 있다', s:2},
+      {t:'구체적인 고객층을 그려봤다', s:3},
+      {t:'실제로 만나거나 떠올릴 수 있는 특정 사람들이 있다', s:4},
+    ]},
+  {id:'P3', axis:'P', axisLabel:'준비도', text:'"이게 뭐 하는 건가요?"라고 물으면 한 문장으로 설명할 수 있나요?',
+    options:[
+      {t:'설명하려면 한참 걸린다', s:1},
+      {t:'설명은 하는데 듣는 사람이 잘 못 알아듣는다', s:2},
+      {t:'한 문장으로 설명 가능하다', s:3},
+      {t:'한 문장으로 설명하면 바로 "오 그거 좋네" 반응이 나온다', s:4},
+    ]},
+  {id:'P4', axis:'P', axisLabel:'준비도', text:'경쟁자/비슷한 것과 비교했을 때 다른 점을 설명할 수 있나요?',
+    options:[
+      {t:'아직 비교해본 적이 없다', s:1},
+      {t:'다른 건 알지만 차이를 명확히 말은 못 한다', s:2},
+      {t:'차이점을 말할 수 있다', s:3},
+      {t:'차이점을 말하면 사람들이 바로 이해하고 끄덕인다', s:4},
+    ]},
+  {id:'D1', axis:'D', axisLabel:'방향성 검증', text:'타깃에 가까운 사람에게 보여주거나 설명해본 적 있나요? (가족·지인 제외)',
+    options:[
+      {t:'아직 아무에게도 안 보여줬다', s:1},
+      {t:'가까운 지인 몇 명에게만 보여줬다', s:2},
+      {t:'타깃에 가까운 사람들에게 몇 번 보여줬다', s:3},
+      {t:'여러 사람에게 반복적으로 보여주고 피드백을 받았다', s:4},
+    ]},
+  {id:'D2', axis:'D', axisLabel:'방향성 검증', text:'사전예약, 대기 신청, 설문, 인터뷰 같은 걸 받아본 적 있나요?',
+    options:[
+      {t:'해본 적 없다', s:1},
+      {t:'시도는 했지만 반응이 거의 없었다', s:2},
+      {t:'몇 명이라도 반응을 보였다', s:3},
+      {t:'예상보다 반응이 좋았다', s:4},
+    ]},
+  {id:'D3', axis:'D', axisLabel:'방향성 검증', text:'SNS나 콘텐츠로 알려본 적 있나요?',
+    options:[
+      {t:'아직 아무것도 올린 게 없다', s:1},
+      {t:'올렸지만 반응이 거의 없었다', s:2},
+      {t:'올렸고 몇몇은 반응을 보였다', s:3},
+      {t:'올렸고 댓글·문의·관심이 꾸준히 생긴다', s:4},
+    ]},
+  {id:'D4', axis:'D', axisLabel:'방향성 검증', text:'지금까지 실제로 돈을 내거나 구매 의사를 밝힌 사람이 있나요?',
+    options:[
+      {t:'아직 없다', s:1},
+      {t:'아직 없지만 "사고 싶다"는 말은 들었다', s:2},
+      {t:'1~2명 정도 있다', s:3},
+      {t:'여러 명이 실제로 구매했거나 구매 의사를 밝혔다', s:4},
+    ]},
+  {id:'C1p', axis:'C', axisLabel:'자가 인식', text:'지금 가장 막막한 부분은?',
+    options:[
+      {t:'뭘 팔지/누구에게 팔지 자체가 명확하지 않다', s:1},
+      {t:'정했는데 사람들이 알아줄지 모르겠다', s:2},
+      {t:'보여줬는데 반응이 기대만큼 안 온다', s:3},
+      {t:'반응은 있는데 이걸 어떻게 키워가야 할지 모르겠다', s:4},
+    ]},
+  {id:'C2p', axis:'C', axisLabel:'자가 인식', text:'지금 내 상태를 가장 잘 표현하면?',
+    options:[
+      {t:'아직 머릿속에만 있다', s:1},
+      {t:'정리는 했는데 아직 아무도 모른다', s:2},
+      {t:'몇몇에게 보여줬고 반응을 기다리는 중이다', s:3},
+      {t:'반응을 봤고 다음 단계를 준비할 수 있을 것 같다', s:4},
+    ]},
+  {id:'C3p', axis:'C', axisLabel:'자가 인식', text:'지금 가장 필요하다고 느끼는 것은?',
+    options:[
+      {t:'방향을 명확히 하는 것', s:1},
+      {t:'누군가에게 보여줄 용기와 기회', s:2},
+      {t:'더 많은 사람의 반응', s:3},
+      {t:'반응을 실제 구매로 이어지게 하는 것', s:4},
+    ]},
+  {id:'C4p', axis:'C', axisLabel:'자가 인식', text:'주변에 이 일을 설명하면 보통 어떤 반응이 오나요?',
+    options:[
+      {t:'"그게 돈이 될까?" 같은 반응이 많다', s:1},
+      {t:'"그래서 정확히 뭐 하는 거야?"라는 질문을 받는다', s:2},
+      {t:'"오 괜찮은데" 정도의 반응이 온다', s:3},
+      {t:'"그거 나도 사고 싶다/써보고 싶다"는 반응이 온다', s:4},
+    ]},
+];
+
+const STAGE_INFO = {
+  1:{name:'존재 구축기', color:'var(--stage1)', bottleneck:'이해되지 않음', task:'발견되기', next:'고객의 시간', role:'시간을 쓰게 만든다'},
+  2:{name:'선택 구축기', color:'var(--stage2)', bottleneck:'선택 이유 부족', task:'선택받기', next:'고객의 돈', role:'돈을 쓰게 만든다'},
+  3:{name:'경험 구축기', color:'var(--stage3)', bottleneck:'경험의 일관성 부족', task:'다시 찾게 하기', next:'고객의 감정', role:'감정을 쓰게 만든다'},
+  4:{name:'관계 구축기', color:'var(--stage4)', bottleneck:'의미 부족', task:'함께 성장하기', next:'고객의 신뢰와 옹호', role:'신뢰와 옹호를 만든다'},
+};
+const PRE_STAGE_INFO = {
+  1:{name:'구상기'}, 2:{name:'정리기'}, 3:{name:'테스트기'}, 4:{name:'진입 직전'},
+};
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function stageFromAvg(avg){
+  if(avg < 1.75) return 1;
+  if(avg < 2.55) return 2;
+  if(avg < 3.35) return 3;
+  return 4;
+}
+
+/* ============================================================
+   상태 관리 + 렌더링
+   ============================================================ */
+let state = {
+  screen: 'start', // start | quiz | result
+  mode: null, // operator | prestart
+  questions: [],
+  current: 0,
+  answers: {}, // qid -> {s, trapStage}
+};
+
+function resetQuiz(mode){
+  const src = mode === 'operator' ? OPERATOR_QUESTIONS : PRESTART_QUESTIONS;
+  state.mode = mode;
+  state.questions = src.map(q => ({...q, options: q.axis === 'CTX' ? q.options : shuffle(q.options)}));
+  state.current = 0;
+  state.answers = {};
+  state.screen = 'quiz';
+  render();
+}
+
+function selectOption(qid, opt){
+  state.answers[qid] = opt;
+  render();
+  setTimeout(()=>{
+    if(state.current < state.questions.length - 1){
+      state.current++;
+      render();
+    } else {
+      state.screen = 'result';
+      render();
+    }
+  }, 280);
+}
+
+function goBack(){
+  if(state.current > 0){
+    state.current--;
+    render();
+  } else {
+    state.screen = 'start';
+    render();
+  }
+}
+
+async function persistResult(payload){
+  const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzFhXD-mYcoBnO-zbnL3XMODRFEhvFIucI_O7qc9u7vL5E30nJlPeuVfydkMZaUwYv3/exec';
+  try{
+    const encoded = encodeURIComponent(JSON.stringify(payload));
+    const img = new Image();
+    img.src = WEBHOOK_URL + '?payload=' + encoded;
+  }catch(e){
+    console.warn('응답 저장 실패(무시 가능):', e);
+  }
+}
+
+function computeOperatorResult(){
+  const ans = state.answers;
+
+  // ── 1. 단계 통과 판정 (A축) ──────────────────────────
+  const passExist   = ans['A1'].s >= 3 && ans['A5'].s >= 3;
+  const passSelect  = ans['A2'].s >= 3;
+  const passExp     = ans['A3'].s >= 3 && ans['A4'].s >= 3;
+  const passRel     = ans['A6'].s >= 3 && ans['A7'].s >= 3;
+
+  let finalStage;
+  if(!passExist)       finalStage = 1;
+  else if(!passSelect) finalStage = 2;
+  else if(!passExp)    finalStage = 3;
+  else if(!passRel)    finalStage = 3; // 경험구축기 후반
+  else                 finalStage = 4;
+
+  // 관계구축기 진입 여부 별도 플래그
+  const enteredRel = passExist && passSelect && passExp && passRel;
+  if(enteredRel) finalStage = 4;
+
+  // ── 2. 자가인식 괴리 판정 (C축) ──────────────────────
+  const selfStage   = ans['C1'].s;  // 1~4
+  const selfBottle  = ans['C2'].s;  // 1~4 (병목 인식)
+  const stageDiff   = finalStage - selfStage; // 양수 = 과소평가, 음수 = 과대평가
+
+  let gapPattern, gapDetail;
+  if(Math.abs(stageDiff) <= 0){
+    gapPattern = '정확한 인식';
+    gapDetail  = '스스로 느끼는 단계와 실제 시장 신호가 일치해요. 지금 단계를 정확히 보고 있어요.';
+  } else if(stageDiff >= 1){
+    gapPattern = '과소평가';
+    gapDetail  = '실제 손님 반응은 더 앞서 있는데, 스스로는 아직 못 느끼고 있어요. 자신감을 가져도 될 부분이 있어요.';
+  } else {
+    gapPattern = '과대평가';
+    gapDetail  = '스스로 느끼는 단계가 실제 시장 신호보다 앞서 있어요. 지금 단계의 기본 과업을 다시 점검해보면 좋겠어요.';
+  }
+
+  // 병목 인식 일치 여부
+  const bottleneckMatch = selfBottle === finalStage;
+  const bottleneckDetail = bottleneckMatch
+    ? '지금 막힌 부분을 정확히 알고 있어요.'
+    : '스스로 느끼는 병목과 실제 병목이 달라요. 보이지 않는 문제가 있을 수 있어요.';
+
+  // ── 3. 조언 생성 (B1 + A축) ──────────────────────────
+  const actionStage = ans['B1'].s;
+  let actionPattern, actionDetail;
+  if(actionStage === finalStage){
+    actionPattern = '단계 일치';
+    actionDetail  = '지금 단계에 맞는 일을 하고 있어요.';
+  } else if(actionStage < finalStage){
+    actionPattern = '이전 단계 과업';
+    actionDetail  = '지금 단계보다 이전 과업에 시간을 쓰고 있어요. 집중을 옮겨야 할 시점일 수 있어요.';
+  } else {
+    actionPattern = '앞선 단계 과업';
+    actionDetail  = '지금 단계를 건너뛰고 있어요. 현재 단계 과업을 먼저 채우는 게 우선이에요.';
+  }
+
+  return {
+    finalStage, enteredRel,
+    passExist, passSelect, passExp, passRel,
+    selfStage, selfBottle, stageDiff,
+    gapPattern, gapDetail,
+    bottleneckMatch, bottleneckDetail,
+    actionStage, actionPattern, actionDetail,
+  };
+}
+
+function computePrestartResult(){
+  const pIds = ['P1','P2','P3','P4'];
+  const dIds = ['D1','D2','D3','D4'];
+  const cIds = ['C1p','C2p','C3p','C4p'];
+  const avg = ids => ids.reduce((sum,id)=>sum+state.answers[id].s,0) / ids.length;
+  const pAvg = avg(pIds), dAvg = avg(dIds), cAvg = avg(cIds);
+  const pStage = stageFromAvg(pAvg), dStage = stageFromAvg(dAvg), cStage = stageFromAvg(cAvg);
+
+  let pattern, patternDetail;
+  if(pAvg - dAvg >= 0.6){
+    pattern = '준비는 됐지만 검증은 아직';
+    patternDetail = '머릿속 정리는 꽤 잘 되어 있는데, 실제로 누군가에게 보여주거나 반응을 받아본 적은 적어요. 지금 가장 필요한 건 한 사람에게라도 보여주는 것일 수 있어요.';
+  } else if(dAvg - pAvg >= 0.6){
+    pattern = '일단 부딪혀보는 중';
+    patternDetail = '방향이 다 정리되지 않았는데도 이미 시도해보고 있어요. 좋은 추진력이지만, 한 번 멈춰서 "무엇을, 누구에게"를 더 명확히 하면 시도들이 더 정확한 반응으로 이어질 거예요.';
+  } else if(Math.abs(pAvg-dAvg) < 0.6 && cAvg - ((pAvg+dAvg)/2) >= 0.6){
+    pattern = '과대평가';
+    patternDetail = '실제 준비·검증 수준보다 스스로 느끼는 확신이 더 앞서 있어요. 외부 반응을 한 번 더 받아보면 좋겠어요.';
+  } else if(Math.abs(pAvg-dAvg) < 0.6 && ((pAvg+dAvg)/2) - cAvg >= 0.6){
+    pattern = '과소평가';
+    patternDetail = '실제로는 꽤 준비가 되어 있는데, 스스로는 아직 부족하다고 느끼고 있어요. 지금까지 해온 것들을 한번 정리해서 돌아보면 좋겠어요.';
+  } else {
+    pattern = '균형';
+    patternDetail = '준비도, 검증, 자가 인식이 비슷한 수준으로 맞아 있어요. 지금 단계에 맞는 다음 행동을 하나씩 시도해보면 됩니다.';
+  }
+
+  const finalStage = Math.round((pAvg+dAvg)/2 * 10) / 10;
+  const finalStageRounded = stageFromAvg((pAvg+dAvg)/2);
+  const readyForNext = dAvg >= 3.0;
+
+  return {pAvg,dAvg,cAvg,pStage,dStage,cStage,finalStageRounded,pattern,patternDetail,readyForNext};
+}
+
+/* ============================================================
+   화면별 렌더 함수
+   ============================================================ */
+function render(){
+  const app = document.getElementById('app');
+  if(state.screen === 'start') app.innerHTML = renderStart();
+  else if(state.screen === 'quiz') app.innerHTML = renderQuiz();
+  else if(state.screen === 'result') app.innerHTML = renderResult();
+  attachHandlers();
+}
+
+function renderStart(){
+  return `
+    <div class="fade-in">
+      <div class="eyebrow">호우앤소우 · 브랜드 진단</div>
+      <h1 class="serif">브랜드 성장 단계 진단</h1>
+      <p class="lead">존재 → 선택 → 경험 → 관계, 네 단계 중 지금 어디에 있는지<br>손님의 반응과 스스로의 인식을 함께 비교해서 보여드려요.</p>
+
+      <div class="start-card" data-mode="operator">
+        <span class="tag tag-op">이미 운영 중</span>
+        <h3>지금 브랜드를 운영하고 있어요</h3>
+        <p>손님이 있고, 매출이 발생하고 있는 단계 — 13문항, 약 6분</p>
+      </div>
+
+      <div class="start-card" data-mode="prestart">
+        <span class="tag tag-pre">시작 전 / 막 시작함</span>
+        <h3>아직 구상 중이거나 막 시작했어요</h3>
+        <p>아이디어 단계부터 초기 손님이 생기기 시작한 단계까지 — 12문항, 약 5분</p>
+      </div>
+
+      <p style="font-size:13px; color:var(--ink-soft); margin-top:24px;">
+        둘 중 더 가까운 쪽을 선택해주세요. 응답 결과는 익명으로 저장되어 통계로만 활용됩니다.
+      </p>
+    </div>
+  `;
+}
+
+function renderQuiz(){
+  const q = state.questions[state.current];
+  const total = state.questions.length;
+  const pct = Math.round(((state.current) / total) * 100);
+  const selectedOpt = state.answers[q.id];
+
+  const optsHtml = q.options.map((opt, i) => {
+    const isSel = selectedOpt && selectedOpt.t === opt.t;
+    return `
+      <button class="opt ${isSel ? 'selected':''}" data-qid="${q.id}" data-optindex="${i}">
+        <span class="opt-num">${isSel ? '✓' : i+1}</span>
+        <span>${opt.t}</span>
+      </button>
+    `;
+  }).join('');
+
+  return `
+    <div class="fade-in">
+      <div class="progress-wrap">
+        <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <div class="progress-meta">
+          <span>${state.current+1} / ${total}</span>
+        </div>
+      </div>
+
+      <p class="q-text">${q.text}</p>
+
+      <div class="opt-list">${optsHtml}</div>
+
+      <div class="nav-row">
+        <button class="btn btn-ghost" id="backBtn">← 이전</button>
+        <div></div>
+      </div>
+    </div>
+  `;
+}
+
+function renderResult(){
+  if(state.mode === 'operator') return renderOperatorResult();
+  return renderPrestartResult();
+}
+
+function buildPositionText(r, info) {
+  const STAGE_NAME = {1:'존재구축기', 2:'선택구축기', 3:'경험구축기', 4:'관계구축기'};
+  const s = r.finalStage;
+
+  // 맥락 정보
+  const opPeriod = state.answers['C0']?.s;
+  const hasSales = state.answers['C3']?.s;
+  const channel = state.answers['C4']?.s;
+
+  // 운영기간 대비 단계 긴급도
+  const PERIOD_LABEL = {1:'6개월 미만', 2:'6개월~1년', 3:'1~3년', 4:'3년 이상'};
+  let urgencyNote = '';
+  if(opPeriod >= 3 && s <= 2) {
+    urgencyNote = `${PERIOD_LABEL[opPeriod]} 운영했는데 아직 이 단계에 있다면, 지금 과업을 서두를 필요가 있어요.`;
+  } else if(opPeriod <= 1 && s >= 3) {
+    urgencyNote = `운영 초기임에도 이미 이 단계에 있다면, 빠르게 성장하고 있는 거예요.`;
+  }
+
+  // 매출 없는 경우 A3·A4 보정 메시지
+  let salesNote = '';
+  if(hasSales === 1) {
+    salesNote = '아직 매출이 발생하지 않은 상태라, 만족도나 재방문 항목은 앞으로의 과제로 참고해주세요.';
+  }
+
+  // 채널 맥락
+  const CHANNEL_LABEL = {1:'온라인', 2:'오프라인', 3:'온·오프라인', 4:'채널 미정'};
+  const channelLabel = CHANNEL_LABEL[channel] || '';
+
+  // 현재 위치 서술
+  const posMap = {
+    1: '손님들이 아직 우리 브랜드가 뭐 하는 곳인지 명확히 이해하지 못하고 있어요. 브랜드가 시장에 발견되는 단계로, 지금 가장 중요한 건 우리가 누구를 위한, 무엇을 하는 브랜드인지를 분명히 하는 거예요.',
+    2: '손님들이 우리를 알고 있지만 "왜 여기여야 하는가"에 대한 이유가 아직 충분히 전달되지 않고 있어요. 비슷한 곳들 사이에서 우리를 선택해야 할 이유를 만드는 게 지금 핵심 과제예요.',
+    3: '손님들이 우리를 선택하고 있지만 관계까지는 이어지지 않고 있어요. 한 번 온 손님이 다시 오고 싶게 만드는 경험의 일관성이 지금 가장 중요한 지점이에요.',
+    4: '손님들이 우리 브랜드를 좋아하고 자발적으로 퍼뜨리기 시작하고 있어요. 이 관계를 더 깊게 만들고 함께 성장하는 구조를 만드는 게 지금 단계의 과제예요.',
+  };
+
+  // 해야 할 것
+  const taskMap = {
+    1: '대표 제품과 서비스를 명확히 정의하고, 우리가 누구를 위한 곳인지 한 줄로 설명할 수 있어야 해요. 지금은 알리기보다 정의하는 게 먼저예요.',
+    2: 'USP(우리만의 선택 이유)를 만들고, 후기와 설득 콘텐츠로 그 이유를 증명해야 해요. 손님이 우리를 고른 이유를 스스로 말할 수 있게 만드는 게 목표예요.',
+    3: '품질과 서비스 기준을 세우고 일관되게 지키는 게 가장 중요해요. 한 번 온 손님이 다시 올 이유를 경험으로 만들어야 해요.',
+    4: '브랜드의 철학과 세계관을 깊게 만들고, 손님들과 함께 성장하는 커뮤니티 구조를 만들어야 해요. 단기 매출보다 관계의 깊이에 집중할 때예요.',
+  };
+
+  // 행동 패턴 짚기 — 단계 이름 대신 실제 행동 언어로
+  const ACTION_DESC = {
+    1: '로고·소개글·홈페이지 같은 브랜드 외형을 다듬는 데',
+    2: '콘텐츠·광고·홍보하는 데',
+    3: '품질·서비스·운영을 지키는 데',
+    4: '철학·커뮤니티·단골 관계를 만드는 데',
+  };
+  const STAGE_NEED = {
+    1: '아직 사람들이 우리가 뭐 하는 곳인지 모르고 있어요. 지금은 브랜드를 정의하고 알리는 게 먼저예요.',
+    2: '손님들이 우리를 알고는 있지만 왜 여기여야 하는지 이유가 충분하지 않아요. 선택 이유를 먼저 만드는 게 우선이에요.',
+    3: '선택은 받고 있지만 한 번 온 손님이 다시 오게 만드는 경험이 아직 부족해요. 품질과 운영 일관성이 지금 단계 핵심이에요.',
+    4: '단골이 생기고 있지만 더 깊은 관계와 의미를 만드는 게 지금 과제예요. 커뮤니티와 철학이 필요한 시점이에요.',
+  };
+
+  const SELF_DESC = {
+    1: '아직 사람들이 우리를 잘 모른다고',
+    2: '관심은 받고 있지만 선택받기가 어렵다고',
+    3: '선택은 받고 있지만 관계가 약하다고',
+    4: '손님들과 관계가 쌓여가고 있다고',
+  };
+
+  let actionNote = '';
+  if(r.actionPattern === '앞선 단계 과업') {
+    actionNote = `지금 ${ACTION_DESC[r.actionStage]} 시간을 쓰고 있는데, ${STAGE_NEED[r.finalStage]}`;
+  } else if(r.actionPattern === '이전 단계 과업') {
+    actionNote = `지금 ${ACTION_DESC[r.actionStage]} 시간을 쓰고 있는데, 실제 손님 반응은 이미 그 단계를 넘어섰어요. 지금 단계에 맞는 과업으로 집중을 옮겨야 할 시점이에요.`;
+  }
+
+  // 자가인식 괴리 짚기 — 단계 이름 대신 실제 상황 언어로
+  let gapNote = '';
+  if(r.gapPattern === '과소평가') {
+    gapNote = `스스로는 ${SELF_DESC[r.selfStage]} 느끼고 있는데, 실제 손님 반응은 이미 그보다 앞서 있어요. 지금 상황에 자신감을 가져도 될 것 같아요.`;
+  } else if(r.gapPattern === '과대평가') {
+    gapNote = `스스로는 ${SELF_DESC[r.selfStage]} 느끼고 있는데, 실제 손님 반응은 아직 그 단계에 미치지 못하고 있어요. 기본 과업을 다시 점검해보면 좋겠어요.`;
+  }
+
+  return {pos: posMap[s], task: taskMap[s], actionNote, gapNote, urgencyNote, salesNote, channelLabel};
+}
+
+function renderOperatorResult(){
+  const r = computeOperatorResult();
+  persistResult({mode:'operator', answers:state.answers, result:r, ts:Date.now()});
+  const info = STAGE_INFO[r.finalStage];
+  const txt = buildPositionText(r, info);
+
+  return `
+    <div class="fade-in">
+      <div class="result-hero">
+        <h2 class="serif">브랜드 성장 단계 진단 결과</h2>
+      </div>
+
+      <div class="insight-box">
+        <span class="label">현재 브랜드 위치</span>
+        ${txt.pos}
+      </div>
+
+      <div class="insight-box">
+        <span class="label">지금 해야 할 것</span>
+        ${txt.task}
+      </div>
+
+      ${txt.actionNote ? `
+      <div class="insight-box warn">
+        <span class="label">짚어드릴 것</span>
+        ${txt.actionNote}
+      </div>` : ''}
+
+      ${txt.gapNote ? `
+      <div class="insight-box warn">
+        <span class="label">자가 인식 차이</span>
+        ${txt.gapNote}
+      </div>` : ''}
+
+      ${txt.urgencyNote ? `
+      <div class="insight-box warn">
+        <span class="label">운영 기간 대비</span>
+        ${txt.urgencyNote}
+      </div>` : ''}
+
+      ${txt.salesNote ? `
+      <div class="insight-box">
+        <span class="label">참고</span>
+        ${txt.salesNote}
+      </div>` : ''}
+
+      <div class="detail-grid">
+        <div class="detail-card"><div class="k">현재 병목</div><div class="v">${info.bottleneck}</div></div>
+        <div class="detail-card"><div class="k">지금 단계 과업</div><div class="v">${info.task}</div></div>
+        <div class="detail-card"><div class="k">다음으로 얻어야 할 것</div><div class="v">${info.next}</div></div>
+        <div class="detail-card"><div class="k">브랜딩 역할</div><div class="v">${info.role}</div></div>
+      </div>
+
+      <div class="footer-actions">
+        <button class="btn btn-primary" id="restartBtn">다시 진단하기</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderPrestartResult(){
+  const r = computePrestartResult();
+  persistResult({mode:'prestart', answers:state.answers, result:r, ts:Date.now()});
+  const info = PRE_STAGE_INFO[r.finalStageRounded];
+
+  const axisRow = (label, avg, stage) => `
+    <div class="axis-row">
+      <div class="axis-label"><span class="name">${label}</span><span class="val mono">${avg.toFixed(2)} / 4.00</span></div>
+      <div class="axis-track">
+        <div class="axis-stages"><span></span><span></span><span></span><span></span></div>
+        <div class="axis-dot" style="left:${((avg-1)/3*100)}%; background:${STAGE_INFO[stage].color};"></div>
+      </div>
+    </div>
+  `;
+
+  const bridgeHtml = r.readyForNext ? `
+    <div class="insight-box">
+      <span class="label">다음 단계 안내</span>
+      이미 반응을 꾸준히 받고 있는 수준이에요. 이제 "브랜드 성장 단계 진단(운영 중)" 쪽으로 넘어가서, 손님의 실제 반응을 기준으로 더 깊이 살펴보셔도 좋겠어요.
+    </div>
+  ` : '';
+
+  return `
+    <div class="fade-in">
+      <div class="result-hero">
+        <div class="result-stage-badge" style="background:${STAGE_INFO[r.finalStageRounded].color}">${info.name}</div>
+        <h2 class="serif">지금은 ${info.name}에 있어요</h2>
+        <p>존재 구축기로 들어가기 전, 준비와 검증을 쌓아가는 단계예요.</p>
+      </div>
+
+      <div class="gap-chart">
+        <h4>세 가지 신호 비교</h4>
+        ${axisRow('준비도 (구상이 명확한가)', r.pAvg, r.pStage)}
+        ${axisRow('방향성 검증 (보여주고 반응을 받았는가)', r.dAvg, r.dStage)}
+        ${axisRow('자가 인식 (스스로 느끼는 수준)', r.cAvg, r.cStage)}
+      </div>
+
+      <div class="insight-box">
+        <span class="label">${r.pattern}</span>
+        ${r.patternDetail}
+      </div>
+
+      ${bridgeHtml}
+
+      <div class="footer-actions">
+        <button class="btn btn-primary" id="restartBtn">다시 진단하기</button>
+      </div>
+    </div>
+  `;
+}
+
+/* ============================================================
+   이벤트 핸들러 연결
+   ============================================================ */
+function attachHandlers(){
+  document.querySelectorAll('.start-card').forEach(card=>{
+    card.addEventListener('click', ()=>resetQuiz(card.dataset.mode));
+  });
+  document.querySelectorAll('.opt').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const qid = btn.dataset.qid;
+      const idx = parseInt(btn.dataset.optindex, 10);
+      const q = state.questions.find(q=>q.id===qid);
+      selectOption(qid, q.options[idx]);
+    });
+  });
+  const backBtn = document.getElementById('backBtn');
+  if(backBtn) backBtn.addEventListener('click', goBack);
+  const restartBtn = document.getElementById('restartBtn');
+  if(restartBtn) restartBtn.addEventListener('click', ()=>{ state.screen='start'; state.mode=null; render(); });
+}
+
+render();
+</script>
+</body>
+</html>
